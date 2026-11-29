@@ -1,7 +1,22 @@
-AWS monitoring project that runs hourly, read-only S3 security checks with Python and Lambda. Deployed with CloudFormation and verified end to end through a simulated finding, a CloudWatch alarm, SNS email delivery, and alarm recovery.
+# CloudOps Sentinel
 
-The bucket’s public-access and encryption settings and found zero issues in the checks it ran. I also tested the alert separately and verified that the email arrived and the alarm recovered.”
-Block Public Access: Passed.
-Bucket policy: No bucket policy was present, so the check found no public bucket policy.
-Default encryption: Passed.
-Total findings: 0. The "simulation": false field shows this was a real bucket audit.
+CloudOps Sentinel is an AWS monitoring project deployed with CloudFormation in
+US East (Ohio). It uses Python and AWS Lambda to run hourly, read-only security
+checks on an S3 bucket.
+
+## Live audit results
+
+A live AWS audit returned `PASS` with `finding_count: 0`.
+
+| Check | Result |
+| --- | --- |
+| S3 Block Public Access | Passed |
+| Bucket policy | No bucket policy was present |
+| Default encryption | Passed |
+
+## Alert and recovery test
+
+1. I simulated a finding without changing the S3 bucket.
+2. CloudWatch changed from `OK` to `ALARM`, and I received the SNS alert email.
+3. I reran the normal audit, confirmed zero findings, and verified in
+   CloudWatch history that the alarm returned to `OK`.
