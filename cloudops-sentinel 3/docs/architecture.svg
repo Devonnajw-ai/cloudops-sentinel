@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="600" viewBox="0 0 990 600" role="img" aria-label="CloudOps Sentinel architecture showing EventBridge scheduled Lambda auditing private S3 bucket and publishing CloudWatch metric to SNS email alarm">
+<rect width="990" height="600" fill="#0c1220" rx="18"/>
+<text x="50" y="60" fill="#f8fafc" font-size="30" font-family="Arial,sans-serif" font-weight="700">CloudOps Sentinel</text>
+<text x="50" y="90" fill="#b6c4d8" font-size="17" font-family="Arial,sans-serif">Real AWS operations workflow • read-only S3 security audit • incident alerting</text>
+<rect x="48" y="133" width="250" height="108" rx="12" fill="#1a2740" stroke="#6aa9e9" stroke-width="2"/>
+<text x="173" y="172" fill="#ecf5ff" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">EventBridge</text>
+<text x="173" y="202" fill="#a9c5e3" font-size="15" font-family="Arial,sans-serif" text-anchor="middle">Hourly schedule</text>
+<rect x="370" y="133" width="250" height="108" rx="12" fill="#24301f" stroke="#9acb6a" stroke-width="2"/>
+<text x="495" y="172" fill="#f2ffe9" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">Python Lambda</text>
+<text x="495" y="202" fill="#cce4b4" font-size="15" font-family="Arial,sans-serif" text-anchor="middle">3 read-only controls</text>
+<rect x="691" y="133" width="251" height="108" rx="12" fill="#2e241b" stroke="#e8b96c" stroke-width="2"/>
+<text x="816" y="172" fill="#fff6e8" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">Private S3 bucket</text>
+<text x="816" y="202" fill="#f0d2a4" font-size="15" font-family="Arial,sans-serif" text-anchor="middle">Security settings only</text>
+<path d="M298 187 H370" fill="none" stroke="#a2b7c8" stroke-width="3"/><path d="M360 180 L371 187 L360 194" fill="none" stroke="#a2b7c8" stroke-width="3"/>
+<path d="M620 187 H691" fill="none" stroke="#a2b7c8" stroke-width="3"/><path d="M681 180 L692 187 L681 194" fill="none" stroke="#a2b7c8" stroke-width="3"/>
+<text x="655" y="168" fill="#c5d2df" font-size="12" font-family="Arial,sans-serif" text-anchor="middle">read</text>
+<path d="M495 241 V315" fill="none" stroke="#a2b7c8" stroke-width="3"/><path d="M488 305 L495 316 L502 305" fill="none" stroke="#a2b7c8" stroke-width="3"/>
+<rect x="370" y="318" width="250" height="108" rx="12" fill="#1e2d3b" stroke="#78cae7" stroke-width="2"/>
+<text x="495" y="355" fill="#f2fcff" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">CloudWatch</text>
+<text x="495" y="384" fill="#a9e1f0" font-size="15" font-family="Arial,sans-serif" text-anchor="middle">Logs • metric • alarm</text>
+<path d="M620 374 H691" fill="none" stroke="#a2b7c8" stroke-width="3"/><path d="M681 367 L692 374 L681 381" fill="none" stroke="#a2b7c8" stroke-width="3"/>
+<rect x="691" y="318" width="251" height="108" rx="12" fill="#2d2131" stroke="#ca91d8" stroke-width="2"/>
+<text x="816" y="355" fill="#ffedff" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">Amazon SNS</text>
+<text x="816" y="384" fill="#ebc6f2" font-size="15" font-family="Arial,sans-serif" text-anchor="middle">Confirmed email alerts</text>
+<rect x="48" y="320" width="247" height="106" rx="12" fill="#222532" stroke="#bcaade" stroke-width="2"/>
+<text x="171" y="358" fill="#f4edff" font-size="19" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">Safe incident drill</text>
+<text x="171" y="387" fill="#d4c3ec" font-size="14" font-family="Arial,sans-serif" text-anchor="middle">Synthetic metric only</text>
+<path d="M173 320 V273 H495 V241" fill="none" stroke="#c5a5d4" stroke-width="2" stroke-dasharray="8 5"/><path d="M488 250 L495 241 L502 250" fill="none" stroke="#c5a5d4" stroke-width="2"/>
+<rect x="48" y="482" width="894" height="70" rx="10" fill="#172235" stroke="#43546b"/>
+<text x="72" y="509" fill="#f2f6fa" font-family="Arial,sans-serif" font-size="17" font-weight="700">Deployed as code: CloudFormation + least-privilege IAM</text>
+<text x="72" y="534" fill="#b7c6d7" font-family="Arial,sans-serif" font-size="14">Verification: Lambda result → CloudWatch metric → alarm state → real SNS email → healthy recovery</text>
+</svg>

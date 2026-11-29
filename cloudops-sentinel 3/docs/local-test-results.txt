@@ -1,0 +1,25 @@
+test_access_denied_does_not_claim_compliance (test_index.BucketAuditTests.test_access_denied_does_not_claim_compliance) ... ok
+test_all_four_public_access_flags_checked (test_index.BucketAuditTests.test_all_four_public_access_flags_checked) ... ok
+test_bad_event_type_rejected (test_index.BucketAuditTests.test_bad_event_type_rejected) ... ok
+test_calls_target_only_configured_bucket (test_index.BucketAuditTests.test_calls_target_only_configured_bucket) ... ok
+test_encryption_access_error_reported (test_index.BucketAuditTests.test_encryption_access_error_reported) ... ok
+test_handler_uses_env_and_publishes_metric (test_index.BucketAuditTests.test_handler_uses_env_and_publishes_metric) ... ok
+test_healthy_bucket_has_no_findings (test_index.BucketAuditTests.test_healthy_bucket_has_no_findings) ... ok
+test_invalid_handler_mode_rejected (test_index.BucketAuditTests.test_invalid_handler_mode_rejected) ... ok
+test_kms_accepted (test_index.BucketAuditTests.test_kms_accepted) ... ok
+test_log_is_json_with_structured_finding (test_index.BucketAuditTests.test_log_is_json_with_structured_finding) ... ok
+test_missing_block_configuration_is_finding (test_index.BucketAuditTests.test_missing_block_configuration_is_finding) ... ok
+test_no_bucket_policy_is_safe_not_unknown (test_index.BucketAuditTests.test_no_bucket_policy_is_safe_not_unknown) ... ok
+test_one_public_access_flag_disabled (test_index.BucketAuditTests.test_one_public_access_flag_disabled) ... ok
+test_policy_read_failure_is_a_finding (test_index.BucketAuditTests.test_policy_read_failure_is_a_finding) ... ok
+test_public_policy_reported (test_index.BucketAuditTests.test_public_policy_reported) ... ok
+test_safe_audit_emits_zero_metric (test_index.BucketAuditTests.test_safe_audit_emits_zero_metric) ... ok
+test_simulation_emits_positive_metric_without_modifying_bucket (test_index.BucketAuditTests.test_simulation_emits_positive_metric_without_modifying_bucket) ... ok
+test_sse_s3_accepted (test_index.BucketAuditTests.test_sse_s3_accepted) ... ok
+test_template_matches_checked_in_source (test_index.BucketAuditTests.test_template_matches_checked_in_source) ... ok
+test_unexpected_encryption_configuration_reported (test_index.BucketAuditTests.test_unexpected_encryption_configuration_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.004s
+
+OK

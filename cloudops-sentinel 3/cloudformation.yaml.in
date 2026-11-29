@@ -1,0 +1,169 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CloudOps Sentinel: read-only S3 security posture checks, hourly Lambda audits,
+  CloudWatch custom metric and alarm, and SNS email notification. Demo-safe alert simulation.
+
+Parameters:
+  TargetBucketName:
+    Type: String
+    Description: Existing private S3 bucket name to monitor (NOT an S3 URL)
+    AllowedPattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$'
+    ConstraintDescription: Enter a valid S3 bucket name between 3 and 63 characters.
+  AlertEmail:
+    Type: String
+    Description: Your email address for SNS alarm notifications; confirmation is required
+    AllowedPattern: '^[^ @]+@[^ @]+[.][^ @]+$'
+    ConstraintDescription: Enter a valid email address.
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: CloudOps Sentinel Security Alerts
+      Tags:
+        - Key: Project
+          Value: CloudOpsSentinel
+
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+      TopicArn: !Ref AlertTopic
+
+  AlertTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref AlertTopic
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudWatchPublishFromThisAccount
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  AuditorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadOnlyBucketPosture
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadSingleBucketPostureOnly
+                Effect: Allow
+                Action:
+                  - s3:GetBucketPublicAccessBlock
+                  - s3:GetEncryptionConfiguration
+                  - s3:GetBucketPolicyStatus
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${TargetBucketName}'
+              - Sid: WriteOnlyProjectMetric
+                Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: CloudOpsSentinel/S3Security
+              - Sid: WriteAuditorLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-s3-auditor:*'
+
+  AuditorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-s3-auditor'
+      RetentionInDays: 7
+
+  AuditorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-s3-auditor'
+      Description: Read-only S3 posture checks and synthetic alert mode for demonstrations
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Role: !GetAtt AuditorRole.Arn
+      MemorySize: 128
+      Timeout: 20
+      Environment:
+        Variables:
+          TARGET_BUCKET_NAME: !Ref TargetBucketName
+      Code:
+        ZipFile: |
+__INLINE_PYTHON__
+      Tags:
+        - Key: Project
+          Value: CloudOpsSentinel
+
+  HourlyAuditRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Runs the read-only S3 audit hourly; one Lambda per invocation
+      ScheduleExpression: rate(1 hour)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt AuditorFunction.Arn
+          Id: S3AuditLambda
+
+  AllowEventBridgeInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AuditorFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt HourlyAuditRule.Arn
+
+  FindingsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: CloudOps Sentinel detected >= 1 S3 posture finding or audit error
+      Namespace: CloudOpsSentinel/S3Security
+      MetricName: FindingCount
+      Dimensions:
+        - Name: BucketName
+          Value: !Ref TargetBucketName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0.5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      ActionsEnabled: true
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+Outputs:
+  FunctionName:
+    Description: Lambda function to invoke with {} or {"mode":"simulate_alert"}
+    Value: !Ref AuditorFunction
+  AlarmName:
+    Description: CloudWatch alarm to inspect for ALARM and OK state changes
+    Value: !Ref FindingsAlarm
+  SNSTopicArn:
+    Description: SNS topic that sends email after subscription confirmation
+    Value: !Ref AlertTopic
+  LogGroup:
+    Description: CloudWatch Logs group containing structured audit findings
+    Value: !Ref AuditorLogGroup
+  MonitoredBucket:
+    Description: Existing S3 bucket audited by this stack (never changed by this stack)
+    Value: !Ref TargetBucketName
